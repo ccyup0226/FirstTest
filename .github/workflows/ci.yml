@@ -1,0 +1,46 @@
+name: CI & RepoDoctor Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit and integration tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run RepoDoctor self-audit
+        run: |
+          python3 repo_doctor.py . \
+            --fail-on-secrets \
+            --fail-on-severity high \
+            --min-score 90 \
+            --markdown report.md \
+            --sarif report.sarif
+
+      - name: Publish Markdown summary
+        if: always() && matrix.python-version == '3.12'
+        run: |
+          if [ -f report.md ]; then
+            cat report.md >> "$GITHUB_STEP_SUMMARY"
+          fi

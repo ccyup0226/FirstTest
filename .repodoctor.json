@@ -1,0 +1,13 @@
+{
+  "max_file_size_kb": 2048,
+  "max_file_lines": 3000,
+  "max_function_lines": 80,
+  "max_complexity": 15,
+  "max_function_args": 7,
+  "large_blob_mb": 5.0,
+  "stale_branch_days": 90,
+  "git_history_days": 180,
+  "ignore_paths": [],
+  "disabled_rules": [],
+  "allowlist_patterns": []
+}
